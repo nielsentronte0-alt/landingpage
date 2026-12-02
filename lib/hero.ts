@@ -33,29 +33,29 @@ export const kitMotion: KitMotion[] = [
     id: "base",
     name: "Floor slab",
     x: 0,
-    y: 118,
-    z: -40,
+    y: 132,
+    z: -70,
     enter: 5,
     label: { text: "03 Floor slab", ax: 92, ay: 50, side: "right" },
   },
-  { id: "ground-left", name: "Ground floor and planter", x: -168, y: 34, z: 40, ry: 10, enter: 3 },
-  { id: "ground-right", name: "Concrete ground floor", x: 168, y: 34, z: 40, ry: -10, enter: 4 },
+  { id: "ground-left", name: "Ground floor and planter", x: -186, y: 26, z: 70, ry: 12, enter: 3 },
+  { id: "ground-right", name: "Concrete ground floor", x: 186, y: 26, z: 70, ry: -12, enter: 4 },
   {
     id: "upper-left",
     name: "Mono-pitch timber module",
-    x: -150,
-    y: -118,
-    z: -30,
-    rz: -4,
+    x: -205,
+    y: -150,
+    z: -50,
+    rz: -3,
     enter: 1,
     label: { text: "01 Mono-pitch module", ax: 24, ay: 58, side: "left" },
   },
   {
     id: "upper-right",
     name: "Timber box module",
-    x: 150,
-    y: -108,
-    z: -30,
+    x: 205,
+    y: -150,
+    z: -50,
     rz: 3,
     enter: 2,
     label: { text: "02 Timber box", ax: 56, ay: -6, side: "right" },
@@ -64,8 +64,8 @@ export const kitMotion: KitMotion[] = [
     id: "tower",
     name: "Glazed entrance tower",
     x: 0,
-    y: -16,
-    z: 170,
+    y: -6,
+    z: 160,
     enter: 0,
   },
 ];
@@ -75,11 +75,11 @@ export const heroTimeline = {
   /** The glass card dissolves and rises. */
   intro: { start: 0, end: 0.14, textY: -36 },
   /** Parts come apart (tower first, slab last). */
-  explode: { start: 0.08, end: 0.7, stagger: 0.02, ease: "power3.inOut" },
+  explode: { start: 0.06, end: 0.64, stagger: 0.032, ease: "power3.inOut" },
   /** Camera: tilt into an axonometric and pull back so the exploded drawing fits. */
-  camera: { start: 0.1, end: 0.62, rotateX: 8, rotateY: -9, scaleDesktop: 0.72, scaleMobile: 0.9 },
-  labels: { start: 0.48, end: 0.7 },
-  hold: { start: 0.72, end: 0.95, scaleDesktop: 0.75, scaleMobile: 0.92 },
+  camera: { start: 0.08, end: 0.56, rotateX: 18, rotateY: -13, scaleDesktop: 0.7, scaleMobile: 0.9 },
+  labels: { start: 0.46, end: 0.66 },
+  hold: { start: 0.72, end: 0.95, scaleDesktop: 0.74, scaleMobile: 0.92 },
   caption: { start: 0.95, end: 1 },
   /** Desktop fit: the exploded drawing (house height + vertical spread, × slack
    *  for perspective) must fit the hero height minus `reserve` px (nav 84 +
@@ -92,6 +92,6 @@ export const heroTimeline = {
   /** Cap on the desktop displacement multiplier (the stage is large now). */
   desktopMax: 1.6,
   /** Below 1024: little sideways travel, vertical travel × screen height / 760
-   *  (0.6–1.3, capped at yMax), side rotations softened to 40%. */
-  mobile: { x: 0.22, y: 1.6, yMax: 1.3, turn: 0.4 },
+   *  (0.6–1.3, capped at yMax), side rotations softened to 40%, depth halved. */
+  mobile: { x: 0.22, y: 1.6, yMax: 1.3, turn: 0.4, z: 0.45 },
 } as const;

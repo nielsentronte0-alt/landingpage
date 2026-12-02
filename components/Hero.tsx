@@ -145,20 +145,28 @@ export function Hero() {
         const order = [...pieces].sort((a, b) => a.enter - b.enter);
         const d = T.explode.end - T.explode.start - T.explode.stagger * (order.length - 1);
         order.forEach((p, i) => {
+          const at = T.explode.start + i * T.explode.stagger;
+          // The cut face fades in as the part leaves its neighbours.
+          tl.fromTo(
+            q(`[data-piece="${p.id}"] .kit-edge`),
+            { autoAlpha: 0, y: -7 },
+            { autoAlpha: 1, y: 0, duration: 0.1, ease: "none" },
+            at,
+          );
           tl.fromTo(
             piece(p.id),
             { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0 },
             {
               x: () => p.x * kx,
               y: () => p.y * ky,
-              z: () => p.z * ky,
+              z: () => p.z * ky * (mobile ? T.mobile.z : 1),
               rotationX: p.rx ?? 0,
               rotationY: (p.ry ?? 0) * (mobile ? T.mobile.turn : 1),
               rotationZ: p.rz ?? 0,
               duration: d,
               ease: T.explode.ease,
             },
-            T.explode.start + i * T.explode.stagger,
+            at,
           );
         });
 
@@ -181,9 +189,10 @@ export function Hero() {
         // the card's button leaves with it; this one holds for the whole pin
         tl.fromTo(q("[data-pin-cta]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.08);
 
-        // 0.48–0.70  labels draw in (desktop)
+        // 0.48–0.70  labels and assembly drops draw in (desktop)
         if (desktop) {
           const ld = T.labels.end - T.labels.start;
+          tl.fromTo(q(".kit-drop"), { opacity: 0 }, { opacity: 1, duration: 0.18, stagger: 0.015, ease: "none" }, T.labels.start - 0.05);
           tl.fromTo(q(".hero-label"), { opacity: 0 }, { opacity: 1, duration: ld * 0.5, stagger: ld * 0.16 }, T.labels.start);
           tl.fromTo(
             q(".hero-label .leader"),
@@ -283,8 +292,19 @@ export function Hero() {
                 }
               >
                 <div className="kit-in">
+                  {/* Extruded cut face, revealed as the part leaves the house. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    className="kit-edge"
+                    src={p.src.replace(/\.webp$/, "-edge.webp")}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    decoding="async"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="kit-front"
                     src={p.src}
                     width={p.w}
                     height={p.h}
@@ -294,6 +314,7 @@ export function Hero() {
                     fetchPriority={p.id === "tower" || p.id === "upper-left" ? "high" : "auto"}
                   />
                 </div>
+                {p.id !== "base" && <span aria-hidden="true" className="kit-drop" />}
                 {p.label && (
                   <span
                     className="hero-label"

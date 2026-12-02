@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "hero:kit": "node scripts/kit.mjs",
+    "hero:edges": "node scripts/kit-edges.mjs",
     "plates": "node scripts/plates.mjs"
   },
   "dependencies": {
