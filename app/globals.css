@@ -1,0 +1,888 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+@theme {
+  --color-bone: #ede9e1;
+  --color-paper: #f7f4ee;
+  --color-ink: #171612;
+  --color-graphite: #2b2a25;
+  --color-stone: #8c8579;
+  /* Stone darkened for small text on bone/paper (#8C8579 is 3.0:1 — fails AA).
+     Used only for metadata text; hairlines and swatches keep the true stone. */
+  --color-stone-ink: #625d54;
+  --color-bronze: #9a6b43;
+  --color-hairline: rgb(23 22 18 / 0.14);
+  --color-hairline-inv: rgb(237 233 225 / 0.18);
+
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-sm: 2px;
+
+  /* one type scale */
+  --text-mono: 0.6875rem; /* 11px */
+  --text-mono--line-height: 1.45;
+  --text-small: 0.9375rem; /* 15px */
+  --text-small--line-height: 1.5;
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.1875rem, 0.6vw + 1rem, 1.375rem);
+  --text-lead--line-height: 1.45;
+  --text-h3: clamp(1.375rem, 0.8vw + 1.1rem, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h2: clamp(2.25rem, 3.2vw + 1rem, 4rem);
+  --text-h2--line-height: 1.02;
+  --text-h1: clamp(3.5rem, 5.2vw + 0.5rem, 6.5rem);
+  --text-h1--line-height: 0.95;
+  --text-display: clamp(4.5rem, 17vw, 16rem);
+  --text-display--line-height: 0.82;
+}
+
+/* ------------------------------------------------------------------- base */
+@layer base {
+  :root {
+    --margin: 20px;
+    --gutter: 24px;
+    color-scheme: light;
+  }
+  @media (min-width: 768px) {
+    :root { --margin: 32px; }
+  }
+  @media (min-width: 1280px) {
+    :root { --margin: 48px; }
+  }
+
+  html {
+    background: var(--color-bone);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    /* No CSS smooth scrolling: it fights ScrollTrigger's refresh measurements. */
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: -0.011em;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-ink); color: var(--color-bone); }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .on-ink :focus-visible { outline-color: var(--color-bone); }
+
+  img { max-width: 100%; height: auto; }
+}
+
+/* -------------------------------------------------------------- utilities */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  width: 100%;
+  max-width: calc(1440px + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+@utility mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 400;
+}
+
+@utility editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@utility hairline-t { border-top: 1px solid var(--color-hairline); }
+@utility hairline-b { border-bottom: 1px solid var(--color-hairline); }
+
+/* ----------------------------------------------------------------- motion */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* --------------------------------------------------------------- surfaces
+   Two materials, used deliberately:
+   • glass — frosted panels that sit over imagery (nav, hero card, captions
+     over photographs, menu). Blur + translucency + a hairline edge.
+   • neumorphic — soft surfaces pressed out of / into the bone page itself
+     (buttons, fields, tiles). They only read on a bone background, so every
+     neumorphic surface is bone and the page behind it is bone too.
+   Architecture stays in the details: a faint drafting grid, hairlines, mono
+   annotations, and crop marks on the corners of panels. */
+:root {
+  --neu-dark: rgb(172 163 148 / 0.5);
+  --neu-light: rgb(255 254 250 / 0.92);
+  --neu-raised: 9px 9px 22px var(--neu-dark), -9px -9px 22px var(--neu-light);
+  --neu-raised-sm: 5px 5px 12px var(--neu-dark), -5px -5px 12px var(--neu-light);
+  --neu-inset: inset 4px 4px 10px var(--neu-dark), inset -4px -4px 10px var(--neu-light);
+  --neu-inset-sm: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+  --glass-bg: rgb(248 245 239 / 0.56);
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 30px 70px -30px rgb(43 42 37 / 0.35);
+  --glass-blur: blur(22px) saturate(140%);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+}
+
+@layer base {
+  /* faint drafting grid across the page: 96 px major squares */
+  body {
+    background-color: var(--color-bone);
+    background-image:
+      linear-gradient(to right, rgb(23 22 18 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(23 22 18 / 0.035) 1px, transparent 1px);
+    background-size: 96px 96px;
+    background-position: center top;
+  }
+}
+
+@utility glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--r-lg);
+}
+@utility glass-dark {
+  background: rgb(23 22 18 / 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  backdrop-filter: blur(22px) saturate(120%);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 30px 70px -30px rgb(0 0 0 / 0.5);
+  border-radius: var(--r-lg);
+  color: var(--color-bone);
+}
+@utility neu {
+  background: var(--color-bone);
+  box-shadow: var(--neu-raised);
+  border-radius: var(--r-lg);
+}
+@utility neu-sm {
+  background: var(--color-bone);
+  box-shadow: var(--neu-raised-sm);
+  border-radius: var(--r-md);
+}
+@utility neu-inset {
+  background: var(--color-bone);
+  box-shadow: var(--neu-inset);
+  border-radius: var(--r-md);
+}
+/* drawing-sheet crop marks on two corners of a panel */
+@utility crop {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: rgb(23 22 18 / 0.4);
+    border-style: solid;
+    border-width: 0;
+  }
+  &::before { top: -7px; left: -7px; border-top-width: 1px; border-left-width: 1px; }
+  &::after { right: -7px; bottom: -7px; border-right-width: 1px; border-bottom-width: 1px; }
+}
+
+/* a drawing mounted on a raised bone board */
+@utility mount {
+  background: var(--color-bone);
+  box-shadow: var(--neu-raised);
+  border-radius: var(--r-lg);
+  padding: 10px;
+  & > .mount-in {
+    overflow: hidden;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--color-hairline);
+    background: var(--color-paper);
+  }
+}
+/* rows inside a panel: no rule above the first one */
+@utility rows {
+  & > [data-reveal="rule"]:first-child::before { display: none; }
+}
+
+/* No blur available, or the visitor asked for less transparency: solid panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(248 245 239 / 0.95); }
+  .glass-dark { background: rgb(23 22 18 / 0.95); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgb(248 245 239 / 0.97); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass-dark { background: rgb(23 22 18 / 0.97); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ---------------------------------------------------------------- buttons */
+@layer components {
+  /* neumorphic: raised out of the page, pressed in when clicked */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 46px;
+    padding: 15px 22px;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: var(--r-md);
+    background: var(--color-bone);
+    box-shadow: var(--neu-raised-sm);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: box-shadow 400ms var(--ease-out), transform 400ms var(--ease-out), background-color 300ms ease,
+      color 300ms ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light); }
+  .btn:active { transform: translateY(0); box-shadow: var(--neu-inset-sm); transition-duration: 120ms; }
+  .btn:disabled { cursor: progress; opacity: 0.6; }
+  .btn .arrow { transition: transform 450ms var(--ease-out); }
+  .btn:hover .arrow { transform: translateX(4px); }
+  .btn:hover .arrow[style*="rotate(90deg)"] { transform: rotate(90deg) translateX(3px); }
+
+  /* ink: the primary action, a dark key with a soft lift */
+  .btn-solid {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: 6px 6px 16px rgb(23 22 18 / 0.28), -5px -5px 14px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+  .btn-solid:hover {
+    background: var(--color-graphite);
+    box-shadow: 9px 9px 22px rgb(23 22 18 / 0.32), -7px -7px 18px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  .btn-solid:active { box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.08); }
+
+  /* on dark: glass key */
+  .on-ink .btn {
+    background: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 255 255 / 0.18);
+    color: var(--color-bone);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  .on-ink .btn:hover { background: rgb(255 255 255 / 0.14); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+
+  /* underline draws in from the left, leaves to the right */
+  .text-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-hairline);
+  }
+  .on-ink .text-link { text-decoration-color: var(--color-hairline-inv); }
+  .text-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + 0.5em + 4px);
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 600ms var(--ease-out);
+  }
+  .text-link:hover::after { transform: scaleX(1); transform-origin: left center; }
+
+  .skip-link {
+    position: fixed;
+    left: var(--margin);
+    top: 12px;
+    z-index: 100;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; background: var(--color-bone); }
+}
+
+/* ----------------------------------------------------------- scroll reveals
+   Elements carry data-reveal; components/Motion.tsx adds data-in when they
+   enter the viewport. Hidden states only apply once JS is running (html.js),
+   so without JS everything is simply visible. */
+.mask { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.mask-in { display: block; }
+
+html.js [data-reveal="up"] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 900ms var(--ease-out) var(--d, 0ms), transform 1100ms var(--ease-out) var(--d, 0ms);
+}
+html.js [data-reveal="up"][data-in] { opacity: 1; transform: none; }
+
+html.js [data-reveal="mask"] .mask-in {
+  transform: translateY(105%);
+  transition: transform 1200ms var(--ease-out) var(--d, 0ms);
+}
+html.js [data-reveal="mask"][data-in] .mask-in { transform: none; }
+
+html.js [data-reveal="clip"] {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1400ms var(--ease-in-out) var(--d, 0ms);
+}
+html.js [data-reveal="clip"] img {
+  transform: scale(1.14);
+  transition: transform 1800ms var(--ease-out) var(--d, 0ms);
+}
+html.js [data-reveal="clip"][data-in] { clip-path: inset(0 0 0 0); }
+html.js [data-reveal="clip"][data-in] img { transform: none; }
+
+/* Row separator that draws across as the row arrives. It is the only rule
+   between rows (lists carry one closing border), and it exists without JS too. */
+[data-reveal="rule"] { position: relative; }
+[data-reveal="rule"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--color-hairline);
+  transform-origin: left center;
+  transition: transform 1200ms var(--ease-in-out) var(--d, 0ms);
+}
+html.js [data-reveal="rule"]:not([data-in])::before { transform: scaleX(0); }
+html.js [data-reveal="rule"] > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 800ms var(--ease-out) calc(var(--d, 0ms) + 200ms),
+    transform 1000ms var(--ease-out) calc(var(--d, 0ms) + 200ms);
+}
+html.js [data-reveal="rule"][data-in] > * { opacity: 1; transform: none; }
+
+/* footer wordmark: letters rise one by one */
+html.js [data-reveal="letters"] .letter {
+  transform: translateY(102%);
+  transition: transform 1300ms var(--ease-out) calc(var(--i) * 55ms);
+}
+html.js [data-reveal="letters"][data-in] .letter { transform: none; }
+.letter { display: inline-block; }
+@media (hover: hover) {
+  [data-in] .letter:hover { transform: translateY(-7%); transition-duration: 500ms; transition-delay: 0ms; }
+}
+
+/* page enter (route changes) — opacity only, so it never disturbs the pin */
+.page-enter { animation: page-enter 700ms var(--ease-out) backwards; }
+@keyframes page-enter { from { opacity: 0; } }
+
+/* section sheet marker: the code sits in a small pressed-in well */
+.sheet-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-bone);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--color-ink);
+}
+
+/* ------------------------------------------------------------------- hero */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow-x: clip;
+}
+/* soft daylight pooled behind the house, so the glass has something to catch */
+.hero-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 58% at 64% 56%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 70%),
+    radial-gradient(40% 40% at 18% 30%, rgb(255 252 244 / 0.6), rgb(255 252 244 / 0) 70%);
+}
+
+/* intro: plays from the first paint, no JS needed */
+.intro-line {
+  display: block;
+  animation: intro-up 1300ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 90ms + 120ms);
+}
+.intro-fade {
+  animation: intro-fade 1200ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 90ms + 200ms);
+}
+@keyframes intro-up { from { transform: translateY(110%); } }
+@keyframes intro-fade { from { opacity: 0; transform: translateY(18px); } }
+
+/* first-visit title sheet: hidden unless the head script says to play it, so
+   repeat visits and no-JS never see it. Pure CSS, timed from first paint —
+   hydration only removes the class when the sheet has finished lifting. */
+.intro { display: none; }
+html.intro-on {
+  overflow: hidden;
+  /* Reserve the gutter while scrolling is locked, so the page does not jump at
+     the hand-off; the ink background paints the gutter beside the sheet. */
+  scrollbar-gutter: stable;
+  background: var(--color-ink);
+}
+html.intro-on .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: block;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-bone);
+  box-shadow: 0 30px 70px rgb(23 22 18 / 0.45);
+  will-change: transform;
+  animation: intro-sheet 900ms var(--ease-in-out) 1600ms forwards;
+}
+html.intro-on .intro [data-intro-inner] { animation: intro-inner 900ms cubic-bezier(0.4, 0, 0.6, 1) 1600ms forwards; }
+html.intro-on .intro [data-intro-letter] {
+  display: inline-block;
+  animation: intro-letter 1050ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 45ms + 150ms);
+}
+html.intro-on .intro [data-intro-meta] {
+  animation: intro-fade 700ms var(--ease-out) 100ms backwards;
+}
+html.intro-on .intro [data-intro-meta]:nth-of-type(2) { animation-delay: 170ms; }
+html.intro-on .intro [data-intro-sub] { animation: intro-fade 700ms var(--ease-out) 700ms backwards; }
+html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease-in-out) 450ms backwards; }
+@keyframes intro-sheet { to { transform: translateY(-100%); } }
+@keyframes intro-inner { to { transform: translateY(10%); } }
+@keyframes intro-letter { from { transform: translateY(115%); } }
+@keyframes intro-rule { from { transform: scaleX(0); } }
+
+/* The house is the hero's backdrop: as big as the space allows, right-aligned
+   behind the glass card on desktop, full-bleed along the bottom on phones. */
+.kit-frame {
+  position: absolute;
+  inset: 84px 0 80px 0;
+  container-type: size;
+}
+.kit-box {
+  --kw: min(100cqw - 2 * var(--margin), (100cqh - 12px) * var(--aspect));
+  position: absolute;
+  width: var(--kw);
+  aspect-ratio: var(--aspect);
+  left: calc(50% - var(--kw) / 2);
+  top: calc(50% - var(--kw) / var(--aspect) / 2);
+  perspective: 2000px;
+  perspective-origin: 50% 45%;
+}
+@media (min-width: 1024px) {
+  .kit-box {
+    --kw: min(84cqw, 1360px, (100cqh - 12px) * var(--aspect));
+    left: calc(100cqw - var(--margin) - var(--kw));
+  }
+}
+/* No will-change on the stage or parts: it would freeze each part's raster at
+   its starting size and blur it under the camera move. */
+.kit-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  --kx: 1;
+  --ky: 1;
+}
+.kit-piece {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.kit-in {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: kit-in 1600ms var(--ease-out) backwards;
+  animation-delay: calc(var(--enter) * 90ms + 250ms);
+}
+@keyframes kit-in {
+  from { opacity: 0; transform: translate3d(0, 40px, -160px) rotateX(12deg); }
+}
+.kit-piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 700ms var(--ease-out), opacity 500ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-piece:hover img { transform: translateY(-6px); }
+  .kit-stage:has(.kit-piece:hover) .kit-piece:not(:hover) img { opacity: 0.5; }
+}
+.kit-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 98%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(23 22 18 / 0.2), rgb(23 22 18 / 0));
+  animation: intro-fade 1600ms var(--ease-out) 500ms backwards;
+}
+/* The setting-out lines draw across left to right. Clip-path, not opacity:
+   the scroll timeline owns this element's opacity. */
+.kit-drawing { animation: drawing-in 1600ms var(--ease-in-out) 700ms backwards; }
+@keyframes drawing-in {
+  from { clip-path: inset(-20% 100% -20% 0); }
+  to { clip-path: inset(-20% 0 -20% 0); }
+}
+
+/* glass card carrying the headline, over the house */
+.hero-card-wrap {
+  position: absolute;
+  inset: 84px 0 80px 0;
+  max-width: calc(1440px + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.hero-card {
+  pointer-events: auto;
+  width: min(540px, 44vw);
+  padding: clamp(28px, 3vw, 44px);
+  /* Unrolls top to bottom like a sheet. Clip-path and translate only: the
+     scroll timeline owns opacity and transform on this element. */
+  animation: card-in 1300ms var(--ease-in-out) 150ms backwards;
+}
+@keyframes card-in {
+  from { clip-path: inset(-12px -12px calc(100% + 12px) -12px round var(--r-lg)); translate: 0 16px; }
+  to { clip-path: inset(-120px -120px -120px -120px round var(--r-lg)); translate: 0 0; }
+}
+@media (max-width: 1023px) {
+  .hero-card-wrap { align-items: flex-start; inset: 80px 0 auto 0; }
+  .hero-card { width: 100%; padding: 22px 22px 20px; }
+  .kit-frame { inset: auto 0 72px 0; height: 46%; }
+}
+@media (max-width: 1023px) and (max-height: 700px) {
+  .hero-kicker { margin-bottom: 8px; }
+  .hero-title { font-size: 2.25rem; }
+  .hero-sub { font-size: 0.875rem; line-height: 1.45; margin-top: 10px; }
+  .hero-secondary { display: none; }
+  .kit-frame { height: 40%; }
+}
+/* very short phones: headline and button only, so the card clears the house */
+@media (max-width: 1023px) and (max-height: 620px) {
+  .hero-sub { display: none; }
+}
+
+/* exploded-view labels: small glass chips on bronze leaders */
+.hero-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.hero-label[data-side="left"] { flex-direction: row-reverse; transform: translate(-100%, -50%); }
+.hero-label .leader {
+  display: block;
+  flex: none;
+  width: clamp(40px, 5vw, 90px);
+  height: 1px;
+  background: var(--color-bronze);
+  transform-origin: left center;
+}
+.hero-label[data-side="left"] .leader { transform-origin: right center; }
+.hero-label .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-bronze);
+  flex: none;
+  box-shadow: 0 0 0 4px rgb(154 107 67 / 0.18);
+}
+.hero-label .mono {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgb(248 245 239 / 0.7);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 10px 24px -12px rgb(43 42 37 / 0.35);
+}
+@media (max-width: 1279px) {
+  .hero-label .leader { width: 30px; }
+  .hero-label .mono { white-space: normal; max-width: 14ch; }
+  .hero-label[data-side="left"] .mono { text-align: right; }
+}
+
+/* Reduced motion: no pin, no scrub. A button toggles the exploded state. */
+.kit-stage.is-static,
+.kit-stage.is-static .kit-piece,
+.kit-stage.is-static .hero-label { transition: transform 700ms var(--ease-in-out), opacity 700ms ease; }
+.kit-stage.is-static.is-exploded .kit-piece {
+  transform: translate3d(calc(var(--x) * var(--kx)), calc(var(--y) * var(--ky)), calc(var(--z) * var(--ky)))
+    rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+}
+.kit-stage.is-static.is-exploded { transform: rotateX(8deg) rotateY(-9deg) scale(0.76); }
+.kit-stage.is-static.is-exploded .hero-label { opacity: 1; }
+
+@media (max-width: 1023px) {
+  .hero-label { display: none; }
+  .kit-stage { --kx: 0.2; --ky: 0.5; }
+}
+
+/* glass strip along the bottom of the hero */
+.hero-bar {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: 14px;
+  height: 52px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: var(--r-md);
+}
+
+/* ------------------------------------------------------------- sticky bar */
+.sticky-bar {
+  position: fixed;
+  top: 10px;
+  left: var(--margin);
+  right: var(--margin);
+  z-index: 40;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  transform: translateY(calc(-100% - 20px));
+  transition: transform 600ms var(--ease-out);
+}
+.sticky-bar[data-show="true"] { transform: none; }
+.sticky-bar .progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-bronze);
+  transform-origin: left center;
+}
+
+/* ------------------------------------------------------------- work index */
+.work-item { position: relative; }
+.work-item[data-reveal="rule"]::before { left: 16px; right: 16px; }
+.work-row {
+  border-radius: var(--r-md);
+  transition: opacity 450ms var(--ease-out), box-shadow 500ms var(--ease-out), background-color 500ms var(--ease-out);
+}
+.work-row:active { box-shadow: var(--neu-inset-sm); transition-duration: 120ms; }
+.work-name { display: inline-block; transition: transform 700ms var(--ease-out); }
+.work-no, .work-meta { transition: color 400ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .work-list:has(.work-row:hover) .work-row:not(:hover) { opacity: 0.32; }
+  /* the hovered row lifts out of the panel; the rules either side step aside */
+  .work-row:hover { box-shadow: var(--neu-raised-sm); }
+  .work-item:has(.work-row:hover)::before,
+  .work-item:has(.work-row:hover) + .work-item::before { opacity: 0; }
+  .work-item::before { transition: transform 1200ms var(--ease-in-out) var(--d, 0ms), opacity 300ms ease; }
+  .work-row:hover .work-name { transform: translateX(16px); }
+  .work-row:hover .work-no,
+  .work-row:hover .work-meta { color: var(--color-ink); }
+}
+.work-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 280px;
+  aspect-ratio: 4 / 3;
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform;
+}
+.work-preview .frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-paper);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-md);
+  box-shadow: 0 30px 60px -24px rgb(43 42 37 / 0.45);
+  clip-path: inset(100% 0 0 0 round var(--r-md));
+  transition: clip-path 650ms var(--ease-in-out);
+}
+.work-preview[data-visible="true"] .frame { clip-path: inset(0 0 0 0 round var(--r-md)); }
+.work-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 450ms var(--ease-out), transform 900ms var(--ease-out);
+}
+.work-preview img[data-active="true"] { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------- process */
+/* step number in a grid bubble: pressed in until the rule reaches it, then inked */
+.step-no {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-bone);
+  box-shadow: var(--neu-inset-sm);
+  color: var(--color-stone-ink);
+  letter-spacing: 0.06em;
+  transition: color 500ms var(--ease-out), background-color 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
+}
+.process-step[data-active="true"] .step-no {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  box-shadow: 4px 4px 10px rgb(23 22 18 / 0.25), -4px -4px 10px var(--neu-light);
+}
+@media (hover: hover) {
+  .process-step:hover .step-title { transform: translateX(8px); }
+}
+.step-title { transition: transform 700ms var(--ease-out); }
+
+/* -------------------------------------------------------------- materials */
+.swatch-well {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-sm);
+  background: var(--color-bone);
+  box-shadow: var(--neu-inset-sm);
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(23 22 18 / 0.12), 3px 3px 6px var(--neu-dark), -2px -2px 5px var(--neu-light);
+  transition: transform 600ms var(--ease-out), border-radius 600ms var(--ease-out);
+}
+@media (hover: hover) {
+  .material-row:hover .swatch { transform: scale(1.3); border-radius: 4px; }
+}
+
+/* title block: the ink panel in the corner of every drawing */
+.title-block {
+  border-radius: var(--r-lg);
+  background: var(--color-ink);
+  color: var(--color-bone);
+  box-shadow: 10px 10px 26px rgb(23 22 18 / 0.3), -8px -8px 22px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.on-ink [data-reveal="rule"]::before { background: var(--color-hairline-inv); }
+
+/* ------------------------------------------------------------------- menu */
+.menu-panel {
+  background: rgb(23 22 18 / 0.94);
+  -webkit-backdrop-filter: blur(26px) saturate(120%);
+  backdrop-filter: blur(26px) saturate(120%);
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 800ms var(--ease-in-out), visibility 0s linear 800ms;
+}
+.menu-panel[data-open="true"] {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 800ms var(--ease-in-out), visibility 0s;
+}
+.menu-panel .menu-link-in {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 900ms var(--ease-out);
+}
+.menu-panel[data-open="true"] .menu-link-in {
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms + 280ms);
+}
+.menu-panel .menu-foot { opacity: 0; transition: opacity 600ms var(--ease-out); }
+.menu-panel[data-open="true"] .menu-foot { opacity: 1; transition-delay: 650ms; }
+
+/* The menu lives inside the pinned hero, so when it hides the scrollbar its
+   fixed panel can stop one scrollbar short; paint the strip ink behind it. */
+html:has(.menu-panel[data-open="true"]) { background: var(--color-ink); }
+
+/* ------------------------------------------------------------------- form */
+.field-label { display: block; margin-bottom: 8px; }
+.field {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--color-bone);
+  box-shadow: var(--neu-inset);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-body);
+  transition: box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+.field::placeholder { color: var(--color-stone-ink); opacity: 0.8; }
+.field:hover { border-color: rgb(23 22 18 / 0.12); }
+.field:focus-visible {
+  outline: none;
+  border-color: var(--color-ink);
+  box-shadow: var(--neu-inset), 0 0 0 3px rgb(23 22 18 / 0.12);
+}
+.field[aria-invalid="true"] { border-color: #8a2b1d; }
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23171612' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-position: calc(100% - 16px) 50%;
+  background-size: 12px 8px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+textarea.field { min-height: 160px; resize: vertical; }
+.field-error { color: #8a2b1d; margin-top: 6px; animation: intro-fade 500ms var(--ease-out); }
+.success-in { animation: intro-fade 900ms var(--ease-out) backwards; }
+
+/* --------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .intro-line, .intro-fade, .hero-card, .kit-in, .kit-shadow, .kit-drawing, .page-enter, .field-error, .success-in { animation: none; }
+  html.js [data-reveal],
+  html.js [data-reveal] .mask-in,
+  html.js [data-reveal] .letter,
+  html.js [data-reveal="clip"] img,
+  html.js [data-reveal="rule"] > *,
+  html.js [data-reveal]::before {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .btn, .btn::before, .text-link::after, .work-name, .work-preview .frame, .menu-panel, .menu-panel .menu-link-in {
+    transition-duration: 1ms !important;
+  }
+}
