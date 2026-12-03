@@ -471,6 +471,11 @@ html.js [data-reveal="letters"][data-in] .letter { transform: none; }
   animation: intro-up 1300ms var(--ease-out) backwards;
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
+/* The cover masthead is static on every load — no line rise. */
+.hero-title .intro-line,
+.hero-kicker .intro-line {
+  animation: none;
+}
 .intro-fade {
   animation: intro-fade 1200ms var(--ease-out) backwards;
   animation-delay: calc(var(--i) * 90ms + 200ms);
@@ -661,15 +666,12 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
 /* Desktop: the card becomes a grouped masthead above the villa — headline and
    intro stacked at the left, CTAs at the right. The house stays centred. */
 @media (min-width: 1024px) {
-  .hero-card-wrap { inset: 88px 0 auto 0; align-items: flex-start; }
+  .hero-card-wrap { inset: 88px 0 80px 0; max-width: none; align-items: stretch; }
   .hero-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    column-gap: clamp(24px, 3vw, 48px);
-    row-gap: 6px;
-    align-items: center;
+    display: block;
+    position: relative;
     width: 100%;
+    height: 100%;
     padding: 0;
     background: transparent;
     border: 0;
@@ -683,8 +685,9 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
   .hero-card.crop::after { display: none; }
   .hero-kicker { display: none; }
   .hero-title {
-    grid-column: 1;
-    grid-row: 1;
+    position: absolute;
+    left: 0;
+    bottom: 4.6rem;
     display: flex;
     gap: 0.26em;
     font-size: 2rem;
@@ -693,18 +696,20 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
   }
   .hero-title .mask { display: inline-block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
   .hero-sub {
-    grid-column: 1;
-    grid-row: 2;
+    position: absolute;
+    left: 0;
+    bottom: 0;
     margin: 0;
-    max-width: 52ch;
+    max-width: 21rem;
     font-size: 0.875rem;
     line-height: 1.45;
   }
-  .hero-card > div:last-child { grid-column: 2; grid-row: 1 / span 2; justify-self: end; margin: 0; pointer-events: auto; }
+  .hero-card > div:last-child { position: absolute; bottom: 0; right: 0; margin: 0; pointer-events: auto; }
   .kit-frame { inset: 124px 0 80px 0; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .hero-sub { display: none; }
+  .hero-title { bottom: 0; }
 }
 
 /* exploded-view labels: small glass chips on bronze leaders */

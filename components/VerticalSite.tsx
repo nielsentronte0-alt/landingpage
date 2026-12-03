@@ -9,7 +9,7 @@ export function VerticalSite() {
   return (
     <>
       <StickyBar />
-      <Hero simple />
+      <Hero />
       <main id="main">
         <WorkIndex />
         <FeaturedProject />
