@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "hero:kit": "node scripts/kit.mjs",
-    "hero:edges": "node scripts/kit-edges.mjs",
+    "villa:kit": "node scripts/villa-kit.mjs",
+    "city:gen": "node scripts/city.mjs",
     "plates": "node scripts/plates.mjs"
   },
   "dependencies": {

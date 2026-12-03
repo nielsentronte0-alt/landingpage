@@ -29,7 +29,6 @@ export function FeaturedProject() {
         <div className="rounded-[var(--r-lg)] shadow-[var(--neu-raised)]">
         <div
           className="relative w-full overflow-hidden rounded-[var(--r-lg)] bg-paper lg:h-[88svh] lg:min-h-[420px]"
-          data-reveal="clip"
         >
           <Parallax>
             <picture>
@@ -110,7 +109,7 @@ export function Process() {
 
         <figure className="col-span-12 md:sticky md:top-24 md:col-span-4 md:self-start">
           <div className="mount" data-reveal="up">
-            <div className="mount-in" data-reveal="clip">
+            <div className="mount-in">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/projects/detail-eaves-1-5.svg"
@@ -173,7 +172,7 @@ export function Materials() {
 
         <div className="col-span-12 md:col-span-6">
           <div className="mount" data-reveal="up">
-            <div className="mount-in" data-reveal="clip">
+            <div className="mount-in">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/projects/material-samples.svg"
@@ -236,7 +235,7 @@ export function Studio() {
 
         <figure className="col-span-12 md:col-span-7">
           <div className="mount" data-reveal="up">
-            <div className="mount-in" data-reveal="clip">
+            <div className="mount-in">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/projects/studio-plan.svg"

@@ -5,11 +5,11 @@ import { StickyBar } from "@/components/Motion";
 import { FeaturedProject, Materials, Process, Studio } from "@/components/Sections";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WorkIndex } from "@/components/WorkIndex";
+import { VILLA_POSTER } from "@/lib/villa.generated";
 
 export default function HomePage() {
-  // The largest parts of the hero house — fetch them first.
-  preload("/hero/kit/upper-left.webp", { as: "image", fetchPriority: "high", type: "image/webp" });
-  preload("/hero/kit/tower.webp", { as: "image", fetchPriority: "high", type: "image/webp" });
+  // The flat cut-out: one file that makes the first paint complete.
+  preload(VILLA_POSTER, { as: "image", fetchPriority: "high", type: "image/webp" });
 
   return (
     <>
