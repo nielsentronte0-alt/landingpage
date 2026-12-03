@@ -913,34 +913,225 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
 .on-ink [data-reveal="rule"]::before { background: var(--color-hairline-inv); }
 
 /* ------------------------------------------------------------------- menu */
-.menu-panel {
-  background: rgb(23 22 18 / 0.94);
-  -webkit-backdrop-filter: blur(26px) saturate(120%);
-  backdrop-filter: blur(26px) saturate(120%);
+/* Three stacked sheets — paper index, clay inquiry, forest studio — slide in
+   from the right and fall away on exit. The glass header is cloned above them
+   so the close control stays still while the sheets move. */
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
   visibility: hidden;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 800ms var(--ease-in-out), visibility 0s linear 800ms;
+  opacity: 0;
 }
-.menu-panel[data-open="true"] {
-  visibility: visible;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 800ms var(--ease-in-out), visibility 0s;
+.menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(23 22 18 / 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
 }
-.menu-panel .menu-link-in {
-  display: block;
-  transform: translateY(105%);
-  transition: transform 900ms var(--ease-out);
+.menu-topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  pointer-events: none;
 }
-.menu-panel[data-open="true"] .menu-link-in {
+.menu-topbar .glass { pointer-events: auto; }
+.menu-body {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.menu-sheet {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  pointer-events: auto;
+  box-shadow: 0 30px 70px -34px rgb(0 0 0 / 0.55);
+}
+.menu-sheet-top {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 92px 28px 24px;
+  overflow-y: auto;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline);
+  scrollbar-width: none;
+}
+.menu-sheet-top::-webkit-scrollbar { display: none; }
+.menu-sheet-head,
+.menu-sheet-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.menu-sheet-foot {
+  padding-top: 14px;
+  padding-bottom: 0;
+  border-top: 1px solid var(--color-hairline);
+  border-bottom: 0;
+}
+.menu-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.menu-nav ol { list-style: none; margin: 0; padding: 0; }
+.menu-item { border-bottom: 1px solid var(--color-hairline); }
+.menu-item:last-child { border-bottom: 0; }
+.menu-link {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  padding: 18px 0;
+  text-decoration: none;
+}
+.menu-link-label {
+  display: inline-block;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: transform 700ms var(--ease-out), color 400ms var(--ease-out);
+}
+.menu-link .arrow {
+  margin-left: auto;
+  align-self: center;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 400ms var(--ease-out), transform 500ms var(--ease-out);
+}
+.menu-link:hover .menu-link-label,
+.menu-link:focus-visible .menu-link-label {
+  color: var(--color-clay-deep);
+  transform: translateX(12px);
+}
+.menu-link:hover > .mono,
+.menu-link:focus-visible > .mono { color: var(--color-clay-deep); }
+.menu-link:hover .arrow,
+.menu-link:focus-visible .arrow {
+  opacity: 1;
   transform: none;
-  transition-delay: calc(var(--i) * 60ms + 280ms);
 }
-.menu-panel .menu-foot { opacity: 0; transition: opacity 600ms var(--ease-out); }
-.menu-panel[data-open="true"] .menu-foot { opacity: 1; transition-delay: 650ms; }
-
-/* The menu lives inside the pinned hero, so when it hides the scrollbar its
-   fixed panel can stop one scrollbar short; paint the strip ink behind it. */
-html:has(.menu-panel[data-open="true"]) { background: var(--color-ink); }
+.menu-sheet-mid {
+  flex-shrink: 0;
+  padding: 22px 28px;
+  background: var(--color-clay-deep);
+  color: var(--color-bone);
+  border: 1px solid rgb(255 255 255 / 0.16);
+}
+.menu-mid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.menu-mid-badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid rgb(237 233 225 / 0.25);
+  background: rgb(255 255 255 / 0.08);
+}
+.menu-mid-copy { flex: 1; min-width: 0; }
+.menu-mid-title {
+  margin-top: 2px;
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.menu-mid-desc {
+  margin-top: 6px;
+  max-width: 52ch;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  color: rgb(237 233 225 / 0.85);
+}
+.menu-mid-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.menu-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 13px 18px;
+  border-radius: var(--r-md);
+  background: var(--color-bone);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 14px 26px -16px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  transition: background-color 300ms ease, transform 400ms var(--ease-out);
+}
+.menu-cta:hover { transform: translateY(-1px); background: var(--color-paper); }
+.menu-cta .arrow { transition: transform 450ms var(--ease-out); }
+.menu-cta:hover .arrow { transform: translateX(4px); }
+.menu-sheet-bot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 18px 28px;
+  background: var(--color-forest);
+  color: var(--color-bone);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.menu-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+}
+@media (max-width: 767px) {
+  .menu-body { padding: 0.75rem; }
+  .menu-sheet { border-radius: var(--r-md); }
+  .menu-sheet-top { padding: 84px 18px 16px; }
+  .menu-link { gap: 14px; padding: 14px 0; }
+  .menu-link-label { font-size: clamp(1.85rem, 8vw, 2.6rem); }
+  .menu-sheet-mid { padding: 18px; }
+  .menu-mid { gap: 14px; }
+  .menu-mid-badge { width: 44px; height: 44px; }
+  .menu-mid-badge svg { width: 22px; height: auto; }
+  .menu-mid-actions { width: 100%; margin-left: 0; }
+  .menu-sheet-bot { padding: 14px 18px; }
+}
 
 /* ------------------------------------------------------------------- form */
 .field-label { display: block; margin-bottom: 8px; }
@@ -992,7 +1183,7 @@ textarea.field { min-height: 160px; resize: vertical; }
     clip-path: none !important;
     transition: none !important;
   }
-  .btn, .btn::before, .text-link::after, .work-name, .work-preview .frame, .menu-panel, .menu-panel .menu-link-in {
+  .btn, .btn::before, .text-link::after, .work-name, .work-preview .frame, .menu-link-label, .menu-link .arrow, .menu-cta {
     transition-duration: 1ms !important;
   }
 }

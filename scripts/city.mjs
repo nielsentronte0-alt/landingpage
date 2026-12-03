@@ -1,6 +1,7 @@
-// Generates the hero's wireframe city backdrop in the spirit of the supplied
-// reference: two layers of line-drawn blocks, taller at the edges, low through
-// the centre, floors tightening towards the street. One SVG, no watermark.
+// Generates the hero's clay wireframe city backdrop: two layers of line-drawn
+// blocks, taller at the edges, low through the centre, floors tightening
+// towards the street. One SVG, no watermark. Alphas are tuned for the clay
+// stroke so the linework reads over the pale studio.
 //
 // Run: npm run city:gen
 
@@ -71,15 +72,15 @@ function layer({ ground, alpha, gapMin, gapMax, wMin, wMax, dxMin, dxMax, floorM
 }
 
 // Back layer: taller, fainter, slightly higher ground.
-layer({ ground: GROUND - 34, alpha: 0.5, gapMin: 4, gapMax: 26, wMin: 60, wMax: 190, dxMin: 0.08, dxMax: 0.18, floorMin: 7, floorMax: 13, centreTop: 0.5 });
+layer({ ground: GROUND - 34, alpha: 1, gapMin: 4, gapMax: 26, wMin: 60, wMax: 190, dxMin: 0.08, dxMax: 0.18, floorMin: 7, floorMax: 13, centreTop: 0.5 });
 // Front layer: denser floors, closer spacing.
-layer({ ground: GROUND, alpha: 1, gapMin: 2, gapMax: 20, wMin: 42, wMax: 150, dxMin: 0.07, dxMax: 0.16, floorMin: 5, floorMax: 10, centreTop: 0.6 });
+layer({ ground: GROUND, alpha: 2, gapMin: 2, gapMax: 20, wMin: 42, wMax: 150, dxMin: 0.07, dxMax: 0.16, floorMin: 5, floorMax: 10, centreTop: 0.6 });
 
-line(-40, GROUND, W + 40, GROUND, 0.16, 0.8);
+line(-40, GROUND, W + 40, GROUND, 0.32, 0.8);
 
 mkdirSync("public/hero", { recursive: true });
 writeFileSync(
   "public/hero/city.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="none" stroke="#171612">\n${out.join("\n")}\n</svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="none" stroke="#b4532b">\n${out.join("\n")}\n</svg>\n`,
 );
 console.log(`wrote public/hero/city.svg (${out.length} lines)`);
