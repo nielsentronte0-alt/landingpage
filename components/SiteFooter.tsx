@@ -4,7 +4,7 @@ import { NorthArrow } from "./Drawing";
 
 export function SiteFooter() {
   return (
-    <footer className="px-[var(--margin)] pb-[var(--margin)]">
+    <footer id="colophon" className="px-[var(--margin)] pb-[var(--margin)]">
       <div className="title-block on-ink overflow-hidden">
         <div className="grid-12 gap-y-12 pt-10 pb-8 md:pt-14">
           <nav aria-label="Footer" className="col-span-12 md:col-span-7">

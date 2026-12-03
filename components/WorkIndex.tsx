@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { projects, studio } from "@/lib/content";
 import { Arrow, Sheet } from "./Drawing";
 import { Mask } from "./Motion";
@@ -12,6 +13,7 @@ export function WorkIndex() {
   const pos = useRef({ x: 0, y: 0, r: 0 });
   const raf = useRef(0);
   const [active, setActive] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   // The preview trails the cursor with a little lag and leans into its speed.
   // The loop only runs while the preview is still catching up.
@@ -30,6 +32,7 @@ export function WorkIndex() {
     const settled = Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 && Math.abs(p.r) < 0.05;
     raf.current = settled ? 0 : requestAnimationFrame(tick);
   };
+  useEffect(() => setMounted(true), []);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const move = (e: React.PointerEvent) => {
@@ -120,28 +123,33 @@ export function WorkIndex() {
         </div>
       </div>
 
-      {/* Pointer preview: trails the cursor on devices with a fine pointer. */}
-      <div
-        ref={previewRef}
-        className="work-preview hidden [@media(hover:hover)_and_(pointer:fine)]:block"
-        data-visible={active !== null}
-        aria-hidden="true"
-      >
-        <div className="frame">
-          {projects.map((p, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={p.slug}
-              src={p.plate.src}
-              alt=""
-              width={p.plate.width}
-              height={p.plate.height}
-              loading="lazy"
-              data-active={active === i}
-            />
-          ))}
-        </div>
-      </div>
+      {/* Pointer preview: portalled to the body so the horizontal band's
+          transform and clipping can never crop it. */}
+      {mounted &&
+        createPortal(
+          <div
+            ref={previewRef}
+            className="work-preview hidden [@media(hover:hover)_and_(pointer:fine)]:block"
+            data-visible={active !== null}
+            aria-hidden="true"
+          >
+            <div className="frame">
+              {projects.map((p, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={p.slug}
+                  src={p.plate.src}
+                  alt=""
+                  width={p.plate.width}
+                  height={p.plate.height}
+                  loading="lazy"
+                  data-active={active === i}
+                />
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

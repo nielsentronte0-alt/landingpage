@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { VILLA_ASPECT, VILLA_POSTER, villaPieces } from "@/lib/villa.generated";
@@ -12,7 +12,12 @@ import { SiteHeader } from "./SiteHeader";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export function Hero() {
+export type HeroHandle = { setProgress: (progress: number) => void };
+
+export const Hero = forwardRef<
+  HeroHandle,
+  { horizontal?: boolean; chrome?: boolean; simple?: boolean }
+>(function Hero({ horizontal = false, chrome = true, simple = false }, ref) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -43,7 +48,7 @@ export function Hero() {
     // header and controls sit outside the blurred layer and stay crisp.
     const scene = sceneRef.current;
     let detachBlur = () => {};
-    if (scene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (scene && !horizontal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const blur = { v: 0 };
       const apply = () => {
         scene.style.filter = blur.v > 0.05 ? `blur(${blur.v.toFixed(2)}px)` : "none";
@@ -201,6 +206,24 @@ export function Hero() {
       );
     };
 
+    // Horizontal desktop or simple mobile: no pin. Build the house once and
+    // let the existing reduced-motion button step it; the page just scrolls.
+    if (horizontal || simple) {
+      setReduced(true);
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      buildExplosion(tl, window.innerWidth < 1024);
+      staticTl.current = tl;
+      tl.progress(0);
+      positionLabels();
+      return () => {
+        tl.kill();
+        staticTl.current = null;
+        setReduced(false);
+        setExploded(false);
+        detachBlur();
+      };
+    }
+
     mm.add(
       {
         desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
@@ -284,6 +307,20 @@ export function Hero() {
       mm.revert();
     };
   }, []);
+
+  const setProgress = (progress: number) => {
+    const tl = staticTl.current;
+    const hero = heroRef.current;
+    if (!tl || !hero) return;
+    const p = gsap.utils.clamp(0, 1, progress);
+    tl.progress(p);
+    hero.querySelectorAll<HTMLElement>("[data-label]").forEach((el, i) => {
+      el.toggleAttribute("data-in", p >= T.labels.start + i * 0.018);
+    });
+    positionRef.current();
+  };
+
+  useImperativeHandle(ref, () => ({ setProgress }), []);
 
   return (
     <section ref={heroRef} className="hero" aria-labelledby="hero-title" id="top">
@@ -370,7 +407,7 @@ export function Hero() {
         ))}
       </div>
 
-      <SiteHeader overlay />
+      {chrome && <SiteHeader overlay />}
 
       {/* Glass card over the house */}
       <div className="hero-card-wrap">
@@ -422,11 +459,7 @@ export function Hero() {
             <span className="md:hidden">Exploded view</span>
             <span className="hidden md:inline">Exploded elevation — A-01</span>
           </p>
-          {reduced ? (
-            <button type="button" className="btn !min-h-11 !py-3" aria-pressed={exploded} onClick={() => setExploded((v) => !v)}>
-              {exploded ? "View built house" : "View exploded drawing"}
-            </button>
-          ) : (
+          {!reduced && (
             <div data-scroll-cue className="flex items-center gap-4">
               <span className="mono whitespace-nowrap text-stone-ink">
                 <span className="md:hidden">Scroll</span>
@@ -460,4 +493,4 @@ export function Hero() {
       </div>
     </section>
   );
-}
+});

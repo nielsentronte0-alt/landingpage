@@ -142,7 +142,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   );
 
   return (
-    <header className={overlay ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}>
+    <header className={`site-header ${overlay ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}`}>
       {/* floating glass bar */}
       <div className="mx-auto max-w-[calc(1440px+2*var(--margin))] px-[var(--margin)] pt-3">
         <div className="glass flex h-14 items-center justify-between gap-4 !rounded-[var(--r-md)] pr-2 pl-5">

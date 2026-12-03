@@ -1169,6 +1169,319 @@ textarea.field { min-height: 160px; resize: vertical; }
 .field-error { color: #8a2b1d; margin-top: 6px; animation: intro-fade 500ms var(--ease-out); }
 .success-in { animation: intro-fade 900ms var(--ease-out) backwards; }
 
+/* The menu lives inside the header's stacking context; raise that context
+   while it is open so the overlay covers the rail and sticky bar. */
+html:has(.menu-overlay[data-open="true"]) .site-header { z-index: 60; }
+
+/* ------------------------------------------------------------ scroll rail */
+.scroll-rail {
+  display: none;
+  position: fixed;
+  right: clamp(14px, 1.4vw, 28px);
+  top: 50%;
+  z-index: 40;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-stone-ink);
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .scroll-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+}
+.scroll-rail-readout { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.scroll-rail-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--color-clay-deep);
+}
+.scroll-rail-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 126px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-stone-ink);
+}
+.scroll-rail-track { position: relative; width: 18px; height: 240px; pointer-events: auto; }
+.scroll-rail-line,
+.scroll-rail-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+.scroll-rail-line { background: var(--color-hairline); }
+.scroll-rail-fill {
+  background: var(--color-clay);
+  transform-origin: top center;
+  transform: translateX(-50%) scaleY(0);
+}
+.scroll-rail-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--color-clay);
+}
+.scroll-rail-tick {
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.scroll-rail-tick::before {
+  content: "";
+  width: 7px;
+  height: 1px;
+  background: var(--color-stone-ink);
+  opacity: 0.6;
+  transition: width 300ms var(--ease-out), background-color 300ms ease, opacity 300ms ease;
+}
+.scroll-rail-tick[aria-current="location"]::before {
+  width: 13px;
+  background: var(--color-clay-deep);
+  opacity: 1;
+}
+.scroll-rail-tick:hover::before {
+  width: 11px;
+  background: var(--color-ink);
+  opacity: 1;
+}
+.scroll-rail-tick:focus-visible {
+  outline: 2px solid var(--color-clay-deep);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.scroll-rail-pct {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--color-stone-ink);
+}
+@media (max-width: 1279px) {
+  .scroll-rail-readout,
+  .scroll-rail-pct { display: none; }
+}
+
+/* ----------------------------------------------------- hybrid desktop */
+/* Cover and inquiry stay vertical; the five middle sheets travel sideways
+   while the page is pinned. */
+html.hybrid-mode .site-header { position: fixed; }
+html.hybrid-mode [data-reveal],
+html.hybrid-mode [data-reveal] .mask-in,
+html.hybrid-mode [data-reveal] .letter,
+html.hybrid-mode [data-reveal="clip"] img,
+html.hybrid-mode [data-reveal="rule"] > *,
+html.hybrid-mode [data-reveal]::before {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  transition: none !important;
+}
+/* The footer wordmark keeps its own rising-letters animation. */
+html.hybrid-mode #colophon [data-reveal="letters"] .letter {
+  transform: translateY(102%) !important;
+  transition: transform 1100ms var(--ease-out) calc(var(--i) * 55ms) !important;
+}
+html.hybrid-mode #colophon [data-reveal="letters"][data-in] .letter {
+  transform: none !important;
+}
+.h-band {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+.h-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+.h-band .h-panel {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------- horizontal desktop */
+/* The horizontal sheets are a desktop-only reading of the same page. The
+   vertical site stays untouched for phones and touch devices. */
+html.h-mode { height: 100%; overflow: hidden; background: var(--color-bone); }
+html.h-mode body { height: 100%; overflow: hidden; }
+.h-mode .site-header { position: fixed; }
+.h-scroll {
+  display: flex;
+  width: 100%;
+  height: 100svh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.h-scroll::-webkit-scrollbar { display: none; }
+.h-panel {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.h-panel > section { height: 100%; min-height: 0; }
+.h-panel > footer { height: auto; }
+.h-panel [data-reveal],
+.h-panel [data-reveal] .mask-in,
+.h-panel [data-reveal] .letter,
+.h-panel [data-reveal="clip"] img,
+.h-panel [data-reveal="rule"] > *,
+.h-panel [data-reveal]::before {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  transition: none !important;
+}
+.h-panel-hero .hero { height: 100%; min-height: 0; }
+
+/* featured: plate and copy side by side */
+.h-panel-featured > #featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(20px, 3vw, 52px);
+  align-items: center;
+  padding: 88px var(--margin) 20px;
+}
+.h-panel-featured > #featured > div:first-child { max-width: none; width: 100%; height: 100%; padding: 0; margin: 0; }
+.h-panel-featured > #featured > div:first-child > div { height: 100%; }
+.h-panel-featured > #featured > div:first-child .rounded-\[var\(--r-lg\)\] { height: 100%; }
+.h-panel-featured #featured .lg\:h-\[88svh\] { height: 100%; min-height: 0; }
+.h-panel-featured > #featured > .grid-12 {
+  display: grid;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+  align-content: center;
+  row-gap: 0;
+}
+.h-panel-featured #featured .pt-16 { padding-top: 0; }
+
+/* process: 2 x 2 steps, compact */
+.h-panel-process > #process { padding: 84px var(--margin) 18px; }
+.h-panel-process #process > .grid-12 { height: 100%; align-content: start; row-gap: 10px; }
+.h-panel-process #process figure { position: static; }
+.h-panel-process #process .mount { height: 100%; display: flex; flex-direction: column; }
+.h-panel-process #process .mount-in { flex: 1; min-height: 0; display: flex; align-items: center; }
+.h-panel-process #process .mount-in img { max-height: 100%; object-fit: contain; }
+.h-panel-process #process-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.h-panel-process #process-steps .process-step { padding: 14px; }
+.h-panel-process #process-steps .process-step .text-h3 { font-size: clamp(1.1rem, 1.6vw, 1.4rem); }
+.h-panel-process #process-steps .process-step p { font-size: 0.8125rem; line-height: 1.35; }
+.h-panel-process #process-steps .process-step .mono { font-size: 9px; }
+.h-panel-process #process .origin-top { transform: none !important; }
+.h-panel-process .process-step .step-no {
+  background: var(--color-clay-deep);
+  color: var(--color-bone);
+  box-shadow: 4px 4px 10px rgb(142 63 33 / 0.25), -4px -4px 10px var(--neu-light);
+}
+
+/* materials / studio */
+.h-panel-materials > #materials,
+.h-panel-studio > #studio { padding: 84px var(--margin) 18px; }
+.h-panel-materials #materials > .grid-12,
+.h-panel-studio #studio > .grid-12 { height: 100%; align-content: center; row-gap: 10px; }
+.h-panel-materials #materials .mount { height: 100%; display: flex; flex-direction: column; }
+.h-panel-materials #materials .mount-in { flex: 1; min-height: 0; display: flex; align-items: center; }
+.h-panel-materials #materials .mount-in img { max-height: 100%; object-fit: contain; }
+.h-panel-studio #studio .mount { height: 100%; display: flex; flex-direction: column; }
+.h-panel-studio #studio .mount-in { flex: 1; min-height: 0; display: flex; align-items: center; }
+.h-panel-studio #studio .mount-in img { max-height: 100%; object-fit: contain; }
+
+/* contact: compact form */
+.h-panel-contact > #contact { display: block; padding: 84px var(--margin) 18px; }
+.h-panel-contact #contact > .grid-12 { height: 100%; align-content: center; row-gap: 10px; }
+.h-panel-contact #contact form { padding: 16px; }
+.h-panel-contact #contact .field { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+.h-panel-contact #contact textarea.field { min-height: 86px; }
+.h-panel-contact #contact .gap-y-7 { row-gap: 10px; }
+.h-panel-contact #contact .mt-10 { margin-top: 14px; }
+
+.h-panel-footer { display: flex; align-items: center; background: var(--color-bone); }
+.h-panel-footer > footer { width: 100%; }
+
+/* ---------------------------------------------------------- mobile flow */
+/* Phones should read as one continuous page, not six 100vh sheets with dead
+   space. Let each section take its content height and tighten the gaps. */
+@media (max-width: 767px) {
+  #work,
+  #materials,
+  #studio,
+  #contact {
+    min-height: 0;
+    padding-block: 3.5rem;
+  }
+  #featured {
+    padding-block: 2.5rem;
+  }
+  #process {
+    padding-block: 4rem;
+  }
+  #work > .grid-12,
+  #featured > .grid-12,
+  #process > .grid-12,
+  #materials > .grid-12,
+  #studio > .grid-12,
+  #contact > .grid-12 {
+    row-gap: 2rem;
+  }
+  #featured .pt-16 {
+    padding-top: 1.5rem;
+  }
+  #contact .mt-10 {
+    margin-top: 1.5rem;
+  }
+  #contact form {
+    padding: 1.25rem;
+  }
+  #colophon {
+    padding-bottom: 1.5rem;
+  }
+  /* The reveal observer was leaving whole sections empty on phones; on this
+     breakpoint the content is simply visible. */
+  html.js [data-reveal],
+  html.js [data-reveal] .mask-in,
+  html.js [data-reveal] .letter,
+  html.js [data-reveal="clip"] img,
+  html.js [data-reveal="rule"] > *,
+  html.js [data-reveal]::before {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+}
+
 /* --------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .intro-line, .intro-fade, .hero-card, .kit-shadow, .kit-drawing, .page-enter, .field-error, .success-in { animation: none; }
