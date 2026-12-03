@@ -11,6 +11,11 @@
      Used only for metadata text; hairlines and swatches keep the true stone. */
   --color-stone-ink: #625d54;
   --color-bronze: #9a6b43;
+  /* added accents: clay for action, forest for the footer anchor */
+  --color-clay: #b4532b;
+  --color-clay-deep: #8e3f21;
+  --color-clay-dark: #733318;
+  --color-forest: #2e4638;
   --color-hairline: rgb(23 22 18 / 0.14);
   --color-hairline-inv: rgb(237 233 225 / 0.18);
 
@@ -77,7 +82,7 @@
   ::selection { background: var(--color-ink); color: var(--color-bone); }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-clay-deep);
     outline-offset: 3px;
   }
   .on-ink :focus-visible { outline-color: var(--color-bone); }
@@ -269,18 +274,18 @@
   .btn:hover .arrow { transform: translateX(4px); }
   .btn:hover .arrow[style*="rotate(90deg)"] { transform: rotate(90deg) translateX(3px); }
 
-  /* ink: the primary action, a dark key with a soft lift */
+  /* clay: the primary action, fired terracotta with a soft lift */
   .btn-solid {
-    background: var(--color-ink);
+    background: var(--color-clay-deep);
     color: var(--color-bone);
-    border-color: rgb(255 255 255 / 0.08);
-    box-shadow: 6px 6px 16px rgb(23 22 18 / 0.28), -5px -5px 14px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow: 6px 6px 16px rgb(142 63 33 / 0.3), -5px -5px 14px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.14);
   }
   .btn-solid:hover {
-    background: var(--color-graphite);
-    box-shadow: 9px 9px 22px rgb(23 22 18 / 0.32), -7px -7px 18px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.12);
+    background: var(--color-clay-dark);
+    box-shadow: 9px 9px 22px rgb(115 51 24 / 0.34), -7px -7px 18px var(--neu-light), inset 0 1px 0 rgb(255 255 255 / 0.16);
   }
-  .btn-solid:active { box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.45), inset -2px -2px 6px rgb(255 255 255 / 0.08); }
+  .btn-solid:active { box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.35), inset -2px -2px 6px rgb(255 255 255 / 0.08); }
 
   /* on dark: glass key */
   .on-ink .btn {
@@ -301,8 +306,11 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
     text-decoration-color: var(--color-hairline);
+    transition: color 300ms var(--ease-out);
   }
+  .text-link:hover { color: var(--color-clay-deep); }
   .on-ink .text-link { text-decoration-color: var(--color-hairline-inv); }
+  .on-ink .text-link:hover { color: var(--color-bone); }
   .text-link::after {
     content: "";
     position: absolute;
@@ -803,7 +811,7 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
   transition: opacity 450ms var(--ease-out), box-shadow 500ms var(--ease-out), background-color 500ms var(--ease-out);
 }
 .work-row:active { box-shadow: var(--neu-inset-sm); transition-duration: 120ms; }
-.work-name { display: inline-block; transition: transform 700ms var(--ease-out); }
+.work-name { display: inline-block; transition: transform 700ms var(--ease-out), color 400ms var(--ease-out); }
 .work-no, .work-meta { transition: color 400ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .work-list:has(.work-row:hover) .work-row:not(:hover) { opacity: 0.32; }
@@ -812,9 +820,9 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
   .work-item:has(.work-row:hover)::before,
   .work-item:has(.work-row:hover) + .work-item::before { opacity: 0; }
   .work-item::before { transition: transform 1200ms var(--ease-in-out) var(--d, 0ms), opacity 300ms ease; }
-  .work-row:hover .work-name { transform: translateX(16px); }
+  .work-row:hover .work-name { transform: translateX(16px); color: var(--color-clay-deep); }
   .work-row:hover .work-no,
-  .work-row:hover .work-meta { color: var(--color-ink); }
+  .work-row:hover .work-meta { color: var(--color-clay-deep); }
 }
 .work-preview {
   position: fixed;
@@ -851,7 +859,7 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
 .work-preview img[data-active="true"] { opacity: 1; transform: none; }
 
 /* ---------------------------------------------------------------- process */
-/* step number in a grid bubble: pressed in until the rule reaches it, then inked */
+/* step number in a grid bubble: pressed in until the rule reaches it, then fired clay */
 .step-no {
   display: grid;
   place-items: center;
@@ -865,9 +873,9 @@ html.intro-on .intro [data-intro-rule] { animation: intro-rule 1000ms var(--ease
   transition: color 500ms var(--ease-out), background-color 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
 }
 .process-step[data-active="true"] .step-no {
-  background: var(--color-ink);
+  background: var(--color-clay-deep);
   color: var(--color-bone);
-  box-shadow: 4px 4px 10px rgb(23 22 18 / 0.25), -4px -4px 10px var(--neu-light);
+  box-shadow: 4px 4px 10px rgb(142 63 33 / 0.25), -4px -4px 10px var(--neu-light);
 }
 @media (hover: hover) {
   .process-step:hover .step-title { transform: translateX(8px); }
@@ -954,8 +962,8 @@ html:has(.menu-panel[data-open="true"]) { background: var(--color-ink); }
 .field:hover { border-color: rgb(23 22 18 / 0.12); }
 .field:focus-visible {
   outline: none;
-  border-color: var(--color-ink);
-  box-shadow: var(--neu-inset), 0 0 0 3px rgb(23 22 18 / 0.12);
+  border-color: var(--color-clay-deep);
+  box-shadow: var(--neu-inset), 0 0 0 3px rgb(142 63 33 / 0.16);
 }
 .field[aria-invalid="true"] { border-color: #8a2b1d; }
 select.field {

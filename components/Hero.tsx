@@ -437,9 +437,9 @@ export function Hero() {
                 {[0, 25, 50, 75, 100].map((t) => (
                   <span key={t} className="absolute top-0 h-[9px] w-px bg-stone" style={{ left: `${t}%` }} />
                 ))}
-                <span data-progress className="absolute inset-x-0 top-1/2 h-px origin-left bg-ink" style={{ transform: "scaleX(0)" }} />
+                <span data-progress className="absolute inset-x-0 top-1/2 h-px origin-left bg-clay" style={{ transform: "scaleX(0)" }} />
               </span>
-              <span data-parts className="mono whitespace-nowrap text-stone-ink">
+              <span data-parts className="mono whitespace-nowrap text-clay-deep">
                 00 / {villaPieces.length}
               </span>
             </div>
@@ -448,7 +448,7 @@ export function Hero() {
         <Link
           href="#contact"
           data-pin-cta
-          className={`mono invisible min-h-11 items-center gap-2 whitespace-nowrap text-ink opacity-0 ${reduced ? "hidden" : "flex"}`}
+          className={`mono invisible min-h-11 items-center gap-2 whitespace-nowrap text-clay-deep opacity-0 ${reduced ? "hidden" : "flex"}`}
         >
           <span className="min-[380px]:hidden">Contact</span>
           <span className="hidden min-[380px]:inline">Start a project</span> <Arrow />

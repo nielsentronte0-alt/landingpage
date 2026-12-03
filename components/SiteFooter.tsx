@@ -40,7 +40,10 @@ export function SiteFooter() {
             ))}
           </p>
 
-          <div className="mono col-span-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-[var(--color-hairline-inv)] pt-6 text-stone">
+        </div>
+
+        <div className="border-t border-[var(--color-hairline-inv)] bg-forest">
+          <div className="grid-12 mono flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5 text-bone/75">
             <span>© 2026 {studio.name}</span>
             <Link href="/credits" className="text-link">
               Photography credits

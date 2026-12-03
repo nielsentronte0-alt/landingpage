@@ -132,7 +132,7 @@ export function ProcessRule({ targetId }: { targetId: string }) {
   }, [targetId]);
   return (
     <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 hidden w-px bg-[var(--color-hairline)] md:block">
-      <span ref={ref} className="absolute inset-0 origin-top bg-ink" style={{ transform: "scaleY(0)" }} />
+      <span ref={ref} className="absolute inset-0 origin-top bg-clay" style={{ transform: "scaleY(0)" }} />
     </span>
   );
 }
