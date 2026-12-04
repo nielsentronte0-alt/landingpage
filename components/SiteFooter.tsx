@@ -3,6 +3,7 @@ import { nav, studio } from "@/lib/content";
 import { NorthArrow } from "./Drawing";
 
 export function SiteFooter() {
+  const wordmarkDivisor = 4.52 * (studio.wordmark.length / 8);
   return (
     <footer id="colophon" className="px-[var(--margin)] pb-[var(--margin)]">
       <div className="title-block on-ink overflow-hidden">
@@ -29,9 +30,10 @@ export function SiteFooter() {
             aria-hidden="true"
             data-reveal="letters"
             className="col-span-12 overflow-hidden pt-[0.04em] leading-[0.8] font-medium tracking-[-0.05em] select-none"
-            // Sized so the wordmark spans the grid exactly inside the slab (Onest 500 sets ~4.4em wide; the
-            // divisor leaves room for a scrollbar). The slab and the grid each take one margin per side.
-            style={{ fontSize: "calc(min(100vw - 4 * var(--margin), 1440px) / 4.52)" }}
+            // Sized so the wordmark spans the grid exactly inside the slab; the divisor scales with
+            // the wordmark length so a longer business name still fits. The slab and the grid each
+            // take one margin per side.
+            style={{ fontSize: `calc(min(100vw - 4 * var(--margin), 1440px) / ${wordmarkDivisor})` }}
           >
             {studio.wordmark.split("").map((ch, i) => (
               <span key={i} className="letter" style={{ "--i": i } as React.CSSProperties}>

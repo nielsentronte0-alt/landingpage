@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { studio } from "@/lib/content";
 import { HorizontalSite } from "@/components/HorizontalSite";
 import { VerticalSite } from "@/components/VerticalSite";
 
@@ -20,12 +21,10 @@ export function HomeShell() {
   if (!mode) {
     return (
       <div className="grid min-h-svh place-items-center bg-bone">
-        <p className="mono text-stone-ink">{studioWordmark}</p>
+        <p className="mono text-stone-ink">{studio.wordmark}</p>
       </div>
     );
   }
 
   return mode === "horizontal" ? <HorizontalSite /> : <VerticalSite />;
 }
-
-const studioWordmark = "MERIDIAN";

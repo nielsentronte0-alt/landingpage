@@ -2,12 +2,12 @@
 // Anything marked FACT-CHECK is a working value from the brief, not a verified fact.
 
 export const studio = {
-  name: "Meridian", // FACT-CHECK: working name — replace with the client's real name.
-  wordmark: "MERIDIAN",
+  name: "Your Business Name",
+  wordmark: "YOUR BUSINESS NAME",
   practice: "Architecture & Interiors",
   city: "Copenhagen",
   established: 2011,
-  email: "studio@meridian.example", // FACT-CHECK: replace with the real inbox.
+  email: "hello@yourbusiness.example",
   address: "Refshaleøen, Copenhagen",
   hours: ["Mon–Thu 09:00–17:00", "Fri 09:00–15:00"],
   replyTime: "We reply within three working days.",

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Arrow, ScaleBar, Sheet } from "@/components/Drawing";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { projects } from "@/lib/content";
+import { projects, studio } from "@/lib/content";
 
 type Params = { slug: string };
 
@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
   const description =
-    p.description ?? `${p.name}, ${p.location}, ${p.year}. ${p.program}, ${p.area}. Architecture and interiors by Meridian.`;
+    p.description ?? `${p.name}, ${p.location}, ${p.year}. ${p.program}, ${p.area}. Architecture and interiors by ${studio.name}.`;
   return {
     title: p.name,
     description,
-    openGraph: { title: `${p.name} — Meridian`, description },
+    openGraph: { title: `${p.name} — ${studio.name}`, description },
   };
 }
 

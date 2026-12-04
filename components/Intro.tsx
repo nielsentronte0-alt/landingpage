@@ -6,6 +6,7 @@ import { studio } from "@/lib/content";
  * layout.tsx decides whether it plays; globals.css runs it and lifts it away.
  */
 export function Intro() {
+  const wordmarkDivisor = 4.6 * (studio.wordmark.length / 8);
   const meta = [
     "A-00 / Title sheet",
     `${studio.wordmark} — ${studio.city}`,
@@ -29,7 +30,7 @@ export function Intro() {
         <div className="flex flex-1 flex-col justify-center">
           <p
             className="overflow-hidden pt-[0.04em] leading-[0.8] font-medium tracking-[-0.05em] select-none"
-            style={{ fontSize: "calc(min(100vw - 2 * var(--margin), 1440px) / 4.6)" }}
+            style={{ fontSize: `calc(min(100vw - 2 * var(--margin), 1440px) / ${wordmarkDivisor})` }}
           >
             {studio.wordmark.split("").map((ch, i) => (
               <span key={i} data-intro-letter style={{ "--i": i } as React.CSSProperties}>
